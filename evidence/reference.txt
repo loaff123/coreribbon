@@ -1,0 +1,2 @@
+PASS seed 129295, 608 jobs, 151 no nominal hit, 230 multiple nominal spans, 13 corruptions caught
+Max absolute differences in metres critical 2.27e-13, intervals 3.16e-11, length 3.75e-11, mean 1.01e-11, stations 4.55e-13
