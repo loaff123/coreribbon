@@ -1,6 +1,6 @@
 # CoreRibbon
 
-[简体中文](#简体中文)
+[Open CoreRibbon](https://loaff123.github.io/coreribbon/) · [简体中文](#简体中文)
 
 A 0.6 m layer crosses the first 100 m of the example borehole twice. A straight line between the two survey stations misses both intervals. CoreRibbon clips the continuous minimum-curvature trajectory against both faces of a plane-parallel layer. It reports **length along the hole** and shows which depths remain inside when the entire layer moves.
 
