@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>CoreRibbon</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#164244"/><path d="M6 12L34 18M6 19L34 25M6 26L34 32" stroke="#e8b770" stroke-width="3"/><path d="M31 5Q10 12 17 35" fill="none" stroke="white" stroke-width="4"/></svg>CoreRibbon</h1>
+<button id="help" data-t="Guide|指南"></button><button id="lang">简体中文</button>
+</div></header>
+<main class="wrap">
+<div class="bar intro"><div><div id="source" class="tag"></div>
+<h2 data-t="Borehole intersections|钻孔与薄层交段"></h2>
+<p id="context"></p></div>
+<div class="bar"><button id="reset" disabled data-t="Load example|恢复示例"></button><button id="edit" class="primary" data-t="Edit survey|编辑测站"></button></div>
+</div>
+<p id="error" role="alert"></p>
+<div id="results" hidden>
+<div class="grid">
+<section class="plot">
+<div class="bar"><h3 data-t="Distance along the layer normal|沿地层法线的距离"></h3>
+<button id="zoom"></button></div>
+<div class="legend"><span data-t="Circular arcs|圆弧"></span><span data-t="Station chords|测站连线"></span><span data-t="Inside layer|层内"></span></div>
+<svg id="chart" role="img"></svg>
+<label for="probe"><span data-t="Measured depth|沿孔测深"></span><output id="md" for="probe"></output></label>
+<input type="range" min="0" max="1000" value="150" id="probe">
+<div id="reading"></div>
+</section>
+<section class="card controls">
+<div class="bar"><h3 data-t="Shift the layer|平移地层"></h3><button id="zero" data-t="Reset shift|归零"></button></div>
+<label for="shift"><span data-t="Normal shift|法向平移"></span><output for="shift" id="shifted"></output></label>
+<input type="range" id="shift" min="-1000" max="1000" value="0">
+<div class="bar small"><span id="low"></span><span id="high"></span></div>
+<div class="event"><label for="critical" data-t="Jump to a boundary event|跳至临界位置"></label><select id="critical"></select></div>
+<div class="stat" role="status"><span data-t="Downhole length at this shift|当前沿孔交段总长"></span><div><b id="value"></b> m</div></div>
+<p id="warning" class="note" hidden data-t="A station or turning point is close to a face. Tiny changes can alter the intervals. Check both sides of this shift.|测站或转折点接近层面，微小变动也可能改变交段，请检查当前平移量两侧的结果。"></p><div id="comparison"></div>
+<p class="note" data-t="Length follows the hole. Layer thickness is measured perpendicular to its faces.|长度沿钻孔计算，地层真厚度沿层面法线测量。"></p>
+</section>
+</div>
+<div class="grid lower">
+<section class="card">
+<div class="bar"><h3 data-t="Intervals along the hole|沿孔交段"></h3><select id="scope"></select></div>
+<p class="note" data-t="Select a row number to probe its midpoint in the current scene.|选择行号，在当前情景中查看该交段中点。"></p><p id="empty" hidden></p>
+<div id="scroll" role="region" tabindex="0">
+<table><thead><tr><th>#</th><th data-t="From (m)|起点 (米)"></th><th data-t="To (m)|终点 (米)"></th><th data-t="Length (m)|长度 (米)"></th></tr></thead>
+<tbody id="rows"></tbody></table>
+</div>
+<div class="downloads"><button id="csv" data-t="Intervals CSV|交段 CSV"></button><button id="input" data-t="Survey JSON|测站 JSON"></button><button id="report" data-t="Report JSON|报告 JSON"></button></div>
+<p class="note" data-t="Downloads use the unshifted input. CSV includes nominal, possible and certain intervals.|下载基于原始输入。CSV 含名义、可能和必然交段。"></p>
+</section>
+<section class="card">
+<h3 data-t="Across all allowed shifts|考虑所有允许的平移"></h3>
+<div id="summary"></div>
+<p class="note" data-t="Possible and certain describe individual depths. The mean assumes one shared, uniformly distributed shift.|可能与必然逐点判断。均值假设地层整体按均匀分布平移。"></p>
+</section>
+</div>
+<p class="foot" data-t="Local calculation only. For model review and learning. No survey error model or field validation.|仅在浏览器内计算，用于模型复核与学习。未建模测量误差，未经现场验证。"></p>
+</div>
+</main>
+<dialog id="guide" aria-labelledby="how">
+<h2 id="how" data-t="Reading the section|如何解读剖面"></h2>
+<p data-t="The horizontal axis follows distance drilled from the collar (MD). The vertical axis measures signed distance from the collar along the layer normal, positive down the chart. Scales differ. This is a projection, not a map.|横轴为孔口起算的沿孔测深，纵轴为从孔口沿地层法线的有符号距离，向下为正。横纵比例不同。此图为投影。"></p>
+<p data-t="White points mark survey stations. The dashed line joins them. The continuous path turns at a constant rate between readings. Try the example at 35 m and compare the two paths. Use Full range to see the entire trace.|白点为测站，虚线连接测站。连续孔迹在两测站间等速转向。试在示例 35 米处比较两条路径。点击全范围可查看完整轨迹。"></p>
+<p data-t="Move the depth slider or select the plot. Coloured bars mark the measured depths inside the layer. A point touch counts as a zero-length interval. Thin marks are enlarged for visibility. Use the table for values.|移动测深滑块或点选图表。彩条标记层内测深。相切点计作零长度交段。细标记会放大显示，请以表格为准。"></p>
+<p data-t="Shift both faces together. Jump to a shift limit or an event where a face reaches a station or turning point. Some events change the number of contacts. The mean assumes a uniform shift, not a measured probability.|两侧层面同步平移。可跳至平移上限、下限或层面触及测站与转折点的位置。部分临界位置会改变交段数。均值使用均匀平移假设，概率未经实测。"></p>
+<p data-t="Possible depths are covered by at least one shift, certain depths by every shift. Neither set need occur as one complete scenario. Edits are lost on reload. Export the input to keep it.|可能深度指至少一次平移能覆盖的点，必然深度指每次平移都覆盖的点。两者均未必单独构成一个真实情景。刷新会清空编辑，请导出输入留存。"></p>
+<form method="dialog"><button class="primary" data-t="Close|关闭"></button></form>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+<form id="form">
+<h2 id="editTitle" data-t="Survey and layer|测站与地层"></h2>
+<label for="survey" data-t="MD (m), inclination from down (°), azimuth (°)|测深 (米), 从铅垂向下起算的井斜角 (°), 方位角 (°)"></label>
+<textarea id="survey" spellcheck="false" rows="6">0,78,90
+100,102,90</textarea>
+<p data-t="2–501 rows. Start at 0, increase by ≥0.01 m up to 10,000. Inclination 0–180°, turns ≤150°. All bearings clockwise from north in [0,360).|2 至 501 行。从 0 开始，间隔至少 0.01 米，最深 10000 米。井斜角 0 至 180°，转角不超过 150°。方位从北顺时针，含 0 不含 360°。"></p>
+<div class="pair">
+<label><span data-t="Layer dip (°)|地层倾角 (°)"></span><input id="dip" value="0"></label>
+<label><span data-t="Dip direction (°)|倾向 (°)"></span><input id="azimuth" value="0"></label>
+<label><span data-t="Centre offset (m)|中心偏移 (米)"></span><input id="offset" value="4.7"></label>
+<label><span data-t="True thickness (m)|真厚度 (米)"></span><input id="thickness" value="0.6"></label>
+<label><span data-t="Shift limit ± (m)|平移限值 ± (米)"></span><input id="uncertainty" value="0.8"></label>
+</div>
+<p data-t="Dip 0–90°. Signed offset from collar along the downward normal (up-dip for vertical layers), ±20,000 m. Thickness and shift limit 0.001–10,000 m. Zero shift allowed. Use up to six decimal places.|倾角 0 至 90°。偏移从孔口沿向下法线计算，直立层取倾向反方向，限 ±20000 米。厚度和平移限值为 0.001 至 10000 米，可设零平移。至多六位小数。"></p>
+<p id="invalid" role="alert"></p>
+<button id="cancel" type="button" data-t="Cancel|取消"></button> <button class="primary" id="apply" data-t="Recalculate|重新计算"></button>
+</form>
+</dialog>
+</body></html>
